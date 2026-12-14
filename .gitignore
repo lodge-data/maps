@@ -1,0 +1,7 @@
+node_modules/
+dist/
+demo-build/
+*.tgz
+feed.zip
+data.parquet
+.DS_Store

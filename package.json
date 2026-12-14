@@ -1,0 +1,58 @@
+{
+  "name": "@lodge-labs/maps",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/controls.js",
+    "dist/controls.d.ts",
+    "dist/operations.js",
+    "dist/operations.d.ts",
+    "dist/surfaces.d.ts",
+    "dist/surfaces.js",
+    "dist/layers.js",
+    "dist/layers.d.ts",
+    "dist/cartography.js",
+    "dist/cartography.d.ts",
+    "controls.css"
+  ],
+  "exports": {
+    ".": "./dist/index.js",
+    "./layers": "./dist/layers.js",
+    "./operations": "./dist/operations.js",
+    "./cartography": "./dist/cartography.js",
+    "./controls": "./dist/controls.js",
+    "./controls.css": "./controls.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test.mjs",
+    "prepack": "npm test",
+    "demo": "vite",
+    "build:demo": "vite build --outDir demo-build"
+  },
+  "peerDependencies": {
+    "@deck.gl/aggregation-layers": "^9.4.0",
+    "@deck.gl/core": "^9.4.0",
+    "@deck.gl/layers": "^9.4.0",
+    "@deck.gl/mapbox": "^9.4.0",
+    "lucide-react": "^1.45.0",
+    "maplibre-gl": "^6.0.0",
+    "react": "^18.3.0 || ^19.0.0",
+    "react-dom": "^18.3.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  },
+  "license": "MIT",
+  "description": "Composable React maps for operational data, powered by MapLibre and deck.gl.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lodge-data/maps.git"
+  },
+  "homepage": "https://github.com/lodge-data/maps#readme",
+  "bugs": "https://github.com/lodge-data/maps/issues"
+}
