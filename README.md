@@ -1,8 +1,22 @@
 # Lodge Maps
 
-A React map with selectable points, paths, polygons and timed playback. Bring ordinary coordinates and a trusted MapLibre style or use the Canvas, Carbon and Atlas presets over OpenFreeMap. The presets send map requests to OpenFreeMap, including the visible tile locations. The component does not upload layer data. Retain the credits required by your data providers.
+Build interactive maps in React with **MapLibre** and **deck.gl**. Plot moving objects, inspect a route and replay a day of activity. You control the data, the clock and where the controls go.
 
-## Install
+**[Explore Boston rail](https://lodge-data.github.io/maps/)** · [Quick start](#quick-start) · [Layer guide](#compose-a-map) · [Releases](https://github.com/lodge-data/maps/releases) · [MIT](LICENSE)
+
+[![Boston rail in Carbon with color-coded routes, delayed trains and a 90-minute timeline](docs/boston.png)](https://lodge-data.github.io/maps/)
+
+### One morning in Boston
+
+The [interactive example](https://lodge-data.github.io/maps/) replays service from **7:30 to 9:00 a.m. ET on December 9, 2026**. Pick a train to compare its last arrival with the schedule. Choose **Follow train**, then drag the timeline to see where it went. Positions between recorded station events are estimates along the tracks.
+
+| Canvas · Count nearby trains | Atlas · See where trains concentrate |
+| --- | --- |
+| [![Clusters with membership counts on the Canvas basemap](docs/canvas.png)](docs/canvas.png) | [![Train density across downtown Boston on the Atlas basemap](docs/atlas.png)](docs/atlas.png) |
+
+Switch between **Trains**, **Clusters** and **Density** in **Layers**. Draw a polygon to narrow the train list to an area. [See the data sources and matching rules](#replay-data).
+
+## Quick start
 
 Install the versioned package from [GitHub Releases](https://github.com/lodge-data/maps/releases). npm resolves the React, MapLibre, deck.gl and Lucide peer dependencies.
 
@@ -10,13 +24,7 @@ Install the versioned package from [GitHub Releases](https://github.com/lodge-da
 npm install https://github.com/lodge-data/maps/releases/download/v0.1.0/lodge-labs-maps-0.1.0.tgz
 ```
 
-## Run the example
-
-Use Node 22.13 or newer and npm in a clone of this repository. Run `npm ci`, `npm test`, then `npm run demo`. Select a delayed train, follow it, and drag the playhead. The layers menu switches between trains, clusters and density. Draw an area to filter the list. The example needs WebGL2 and internet access. Run `npm pack` to create a local tarball for another application.
-
-## Use with Vite
-
-Configure MapLibre's worker once in your entry point. The map fills its parent, which must have a height.
+With Vite, configure MapLibre’s worker once in your entry point. The map fills its parent, which must have a height.
 
 ```tsx
 import { setWorkerUrl } from "maplibre-gl";
@@ -44,6 +52,8 @@ export function Stations() {
 }
 ```
 
+The presets request tiles, styles and fonts from OpenFreeMap. Tile requests reveal the visible area. The component does not upload your layer data. You can also pass a trusted MapLibre style and host your own tiles. Preserve your providers’ attribution.
+
 ## Compose a map
 
 - Pass layers in drawing order with distinct IDs. Reuse unchanged data arrays and replace them when records change. A color can be an RGB or RGBA byte tuple or a function of a row. Replace that function when its inputs change.
@@ -56,7 +66,7 @@ export function Stations() {
 
 ## Operations
 
-Import the following functions from `@lodge-labs/maps/operations` and pass the resulting layers to `Map`.
+Import these helpers from `@lodge-labs/maps/operations`. Use `fleet`, `density` and `labels` as layers. The other functions return data for your application.
 
 - `fleet(id, rows, color, bearing)` draws directional markers. Give each row a position and heading in degrees clockwise from north. Use immutable snapshots to replace positions from a live feed. Keep your stable record key on the row for picking.
 - `timedPath(path, start, end)` distributes elapsed time along one known segment by distance. `sample(track, at, tail)` returns the interpolated position, heading and trailing geometry. Represent stops explicitly and omit segments with missing times.
@@ -67,20 +77,18 @@ Import `NavigationTools`, `DrawingTools`, `Playback` and `Tool` from `@lodge-lab
 
 Use `basemap("carbon", { buildings: true, labels: false })` from `@lodge-labs/maps/cartography` for extruded buildings and a quiet background. For self-hosted OpenMapTiles, `cartography(theme, sourceName)` returns just the drawing instructions. Supply your own glyphs and attribution. A complete MapLibre style can also supply imagery.
 
-## Replay data
-
-The demo covers 07:30–09:00 Eastern on December 9, 2026. It uses [MBTA LAMP station events](https://performancedata.mbta.com/lamp/subway-on-time-performance-v1/2026-12-09-subway-on-time-performance-v1.parquet) and [MBTA GTFS](https://cdn.mbta.com/MBTA_GTFS.zip) Winter 2027 version D published December 11. The schedule URL rotates. To reproduce the included snapshot, use the exact archived files identified in prepare.py as data.parquet and feed.zip, then run `uv run --with duckdb python prepare.py`. The demo data and preparation script are excluded from the npm package.
-
-The replay includes Red, Orange, Blue and the four Green branches. It omits intervals without a matched trip, valid movement times, ordered geometry or endpoints within 150 meters of a shape vertex. Intervals over 20 minutes are excluded. Between stations, movement is an estimate along the track. Delay uses the most recent observed station arrival against its scheduled time. Filtered trains remain part of the network totals. The counts describe matched service only.
-
 ## Compose the workspace
+
+[![The selected Red Line train at Wollaston with scheduled and actual arrival times](docs/inspect.png)](docs/inspect.png)
+
+In the example, [demo.jsx](demo.jsx) owns the clock and selection. [Trains.jsx](Trains.jsx) renders the inspector and [service.js](service.js) computes positions along the tracks. Selecting another train changes the panel without replacing the map.
 
 Import the controls stylesheet once. The map, panel and playback controls can
 be used independently. Give the parent a definite height. Keep the same map
 child mounted when changing the selection.
 
 ```tsx
-import { MapLayout, Sections, Timeline, TimeTrack } from "@lodge-labs/maps/controls";
+import { MapLayout, Timeline, TimeTrack } from "@lodge-labs/maps/controls";
 import "@lodge-labs/maps/controls.css";
 
 <MapLayout side="start" label="Details" panel={selection && details}>
@@ -105,6 +113,24 @@ the initial map options. onMount can return a cleanup function. These and
 overlayOptions are mount-time inputs. Keep tile credentials, authorization
 and application-specific data adapters outside the package.
 
+## Run locally
+
+Use Node 22.13 or newer, npm and a browser with WebGL2. The replay is bundled. The basemap needs internet access.
+
+```sh
+git clone https://github.com/lodge-data/maps.git
+cd maps
+npm ci
+npm run demo
+```
+
+Run `npm test` for the library and package checks, `npm run build:demo` for a production build or `npm pack` for a local tarball.
+
+## Replay data
+
+The demo covers 07:30–09:00 Eastern on December 9, 2026. It uses [MBTA LAMP station events](https://performancedata.mbta.com/lamp/subway-on-time-performance-v1/2026-12-09-subway-on-time-performance-v1.parquet) and [MBTA GTFS](https://cdn.mbta.com/MBTA_GTFS.zip) Winter 2027 version D published December 11. The schedule URL rotates. To reproduce the included snapshot, use the exact archived files identified in prepare.py as data.parquet and feed.zip, then run `uv run --with duckdb python prepare.py`. The demo data and preparation script are excluded from the npm package.
+
+The replay includes Red, Orange, Blue and the four Green branches. It omits intervals without a matched trip, valid movement times, ordered geometry or endpoints within 150 meters of a shape vertex. Intervals over 20 minutes are excluded. Between stations, movement is an estimate along the track. Delay uses the most recent observed station arrival against its scheduled time. Filtered trains remain part of the network totals. The counts describe matched service only.
 
 ## License and data
 
