@@ -2,13 +2,17 @@
 
 Build interactive maps in React with **MapLibre** and **deck.gl**. Plot moving objects, inspect a route and replay a day of activity. You control the data, the clock and where the controls go.
 
-**[Explore Boston rail](https://lodge-data.github.io/maps/)** · [Quick start](#quick-start) · [Layer guide](#compose-a-map) · [Releases](https://github.com/lodge-data/maps/releases) · [MIT](LICENSE)
+**[Explore Boston rail][replay]** · [Quick start](#quick-start) · [Layer guide](#compose-a-map) · [Releases](https://github.com/lodge-data/maps/releases) · [MIT](LICENSE)
 
-[![Boston rail in Carbon with color-coded routes, delayed trains and a 90-minute timeline](docs/boston.png)](https://lodge-data.github.io/maps/)
+[![Boston rail in Carbon with color-coded routes, delayed trains and a 90-minute timeline](docs/boston.png)][replay]
+
+[replay]: https://lodgeplatform.com/a/exapp_1f69276a9ab4911ddf00c1a19a0796af49f49b4110ada857
 
 ### One morning in Boston
 
-The [interactive example](https://lodge-data.github.io/maps/) replays service from **7:30 to 9:00 a.m. ET on December 9, 2026**. Pick a train to compare its last arrival with the schedule. Choose **Follow train**, then drag the timeline to see where it went. Positions between recorded station events are estimates along the tracks.
+The [published Lodge app][replay] replays service from **7:30 to 9:00 a.m. ET on December 9, 2026**. Pick a train to compare its last arrival with the schedule. Choose **Follow train**, then drag the timeline to see where it went. Positions between recorded station events are estimates along the tracks.
+
+The Lodge app loads 284 recorded train runs and a Boston basemap from its own project. Building detail is limited to downtown. The [local example](#run-locally) streams vector tiles through MapLibre.
 
 | Canvas · Count nearby trains | Atlas · See where trains concentrate |
 | --- | --- |
